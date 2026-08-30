@@ -23,13 +23,7 @@ export default function HomeClient({
 
   // Filter products that are currently active
   const activeSaleItems = useMemo(() => {
-    const now = Date.now();
-    return saleItems.filter((p) => {
-      if (!p.isSale) return false;
-      if (p.saleStart && new Date(p.saleStart).getTime() > now) return false;
-      if (p.saleEnd && new Date(p.saleEnd).getTime() <= now) return false;
-      return true;
-    });
+    return saleItems.filter((p) => p.isSale);
   }, [saleItems]);
 
   // Campaign end time is the earliest saleEnd timestamp among active items
@@ -41,18 +35,8 @@ export default function HomeClient({
     return endTimes.length > 0 ? endTimes[0] : null;
   }, [activeSaleItems]);
 
-  const initialTime = useMemo(() => {
-    if (!campaignEndTime) return null;
-    const diff = campaignEndTime - Date.now();
-    if (diff <= 0) return null;
-    return {
-      hours: Math.floor(diff / (1000 * 60 * 60)),
-      minutes: Math.floor((diff / (1000 * 60)) % 60),
-      seconds: Math.floor((diff / 1000) % 60),
-    };
-  }, [campaignEndTime]);
-
-  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(initialTime);
+  // Initialize as null to guarantee identical deterministic SSR and client initial render
+  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
 
   // Single live countdown timer using real stored expiration timestamps
   useEffect(() => {
@@ -178,7 +162,6 @@ export default function HomeClient({
               {/* Single Prominent Countdown showing remaining campaign time */}
               {timeLeft && (
                 <div
-                  suppressHydrationWarning
                   aria-label={`Flash sale ends in ${timeLeft.hours} hours, ${timeLeft.minutes} minutes, ${timeLeft.seconds} seconds`}
                   className="flex items-center gap-1.5 bg-rose-600/10 border border-rose-500/30 text-rose-500 px-3 py-1 rounded-xl font-mono text-xs font-bold"
                 >
