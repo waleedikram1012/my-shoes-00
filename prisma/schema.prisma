@@ -1,0 +1,249 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String      @id @default(uuid())
+  name         String
+  email        String      @unique
+  phone        String?
+  passwordHash String
+  role         String      @default("CUSTOMER") // "CUSTOMER" | "ADMIN"
+  isActive     Boolean     @default(true)
+  createdByAdminId String?
+  profileImage String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  wishlist     Wishlist[]
+  cartItems    CartItem[]
+  supportConversations SupportConversation[]
+}
+
+model Address {
+  id         String   @id @default(uuid())
+  userId     String
+  fullName   String
+  phone      String
+  street     String
+  city       String
+  state      String
+  postalCode String
+  country    String   @default("Pakistan")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  image     String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+}
+
+model Brand {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  logo      String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+}
+
+model Product {
+  id            String           @id @default(uuid())
+  name          String
+  slug          String           @unique
+  sku           String           @unique
+  brandId       String
+  categoryId    String
+  gender        String           @default("UNISEX") // "MEN" | "WOMEN" | "KIDS" | "UNISEX"
+  description   String
+  price         Float
+  regularPrice  Float            @default(0)
+  salePrice     Float?
+  saleStart     DateTime?
+  saleEnd       DateTime?
+  originalPrice Float?
+  discount      Float?           @default(0)
+  images        String           // JSON string array of image URLs
+  material      String?
+  tags          String?          // Comma-separated or JSON string
+  rating        Float            @default(5.0)
+  reviewCount   Int              @default(0)
+  isPublished   Boolean          @default(true)
+  isFeatured    Boolean          @default(false)
+  isNewArrival  Boolean          @default(true)
+  isSale        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  brand         Brand            @relation(fields: [brandId], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  variants      ProductVariant[]
+  reviews       Review[]
+  wishlist      Wishlist[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+}
+
+model ProductVariant {
+  id        String   @id @default(uuid())
+  productId String
+  color     String
+  colorCode String   @default("#000000")
+  size      String   // e.g. "8", "9", "10"
+  stock     Int      @default(0)
+  sku       String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  variantId String?
+  quantity  Int      @default(1)
+  size      String
+  color     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+}
+
+model Wishlist {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique
+  userId          String?
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  shippingAddress String      // JSON string of address
+  subtotal        Float
+  shipping        Float
+  discount        Float       @default(0)
+  total           Float
+  paymentMethod   String      @default("COD") // "COD" | "CARD"
+  paymentStatus   String      @default("PENDING") // "PENDING" | "PAID" | "FAILED"
+  orderStatus     String      @default("PENDING") // "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED"
+  statusHistory   String      // JSON string array of { status, date, note }
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String
+  variantId   String?
+  productName String
+  brandName   String?
+  price       Float
+  quantity    Int
+  size        String
+  color       String
+  image       String?
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  productId  String
+  userId     String
+  userName   String
+  rating     Int      @default(5)
+  comment    String
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id               String    @id @default(uuid())
+  code             String    @unique
+  discountType     String    @default("PERCENTAGE") // "PERCENTAGE" | "FIXED"
+  discountAmount   Float
+  minOrderAmount   Float     @default(0)
+  maxDiscountAmount Float?
+  expiryDate       DateTime?
+  usageLimit       Int?
+  timesUsed        Int       @default(0)
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+}
+
+model SupportConversation {
+  id               String           @id @default(uuid())
+  userId           String?
+  guestToken       String?
+  customerName     String
+  customerEmail    String
+  status           String           @default("WAITING_AGENT") // "BOT" | "WAITING_AGENT" | "ACTIVE" | "RESOLVED"
+  unreadByAdmin    Boolean          @default(true)
+  unreadByCustomer Boolean          @default(false)
+  lastMessage      String?
+  lastMessageAt    DateTime         @default(now())
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages         SupportMessage[]
+}
+
+model SupportMessage {
+  id             String              @id @default(uuid())
+  conversationId String
+  senderType     String              // "CUSTOMER" | "AGENT" | "BOT"
+  senderName     String
+  senderId       String?
+  text           String
+  createdAt      DateTime            @default(now())
+
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+

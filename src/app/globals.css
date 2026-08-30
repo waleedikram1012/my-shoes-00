@@ -1,0 +1,217 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer base {
+  :root,
+  .light {
+    --bg-dark: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --border-color: #cbd5e1;
+    --accent: #ccff00;
+    --text-main: #09090b; /* True rich black for primary text (19.5:1 contrast on white) */
+    --text-muted: #334155; /* High-contrast slate-700 for secondary text (9.2:1 contrast on white) */
+  }
+
+  .dark {
+    --bg-dark: #0b0c10;
+    --bg-card: #14151a;
+    --bg-card-hover: #1c1e24;
+    --border-color: #262832;
+    --accent: #ccff00;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af; /* High-contrast slate-400 on dark backgrounds (6.4:1 contrast) */
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Accessible focus indicators across interactive controls */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #ccff00;
+    outline-offset: 2px;
+  }
+
+  .light a:focus-visible,
+  .light button:focus-visible,
+  .light input:focus-visible,
+  .light select:focus-visible,
+  .light textarea:focus-visible {
+    outline: 2px solid #09090b;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ccff00;
+}
+
+/* Independent scroll custom styling */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #ccff00;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: rgba(20, 21, 26, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.light .glass-panel {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.acid-glow {
+  box-shadow: 0 0 25px rgba(204, 255, 0, 0.12);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+
+.acid-glow:hover {
+  box-shadow: 0 0 35px rgba(204, 255, 0, 0.3);
+}
+
+.light .acid-glow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.light .acid-glow:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* ==========================================================================
+   LIGHT THEME CONTRAST & VISIBILITY ENGINE
+   Guarantees true black for primary text, deep slate for secondary text,
+   crisp borders, and visible interactive controls across all pages.
+   ========================================================================== */
+
+.light {
+  color-scheme: light;
+}
+
+/* Light mode primary text mappings for legacy classes */
+.light .text-gray-100,
+.light .text-gray-200,
+.light .text-gray-300,
+.light .text-slate-100,
+.light .text-slate-200,
+.light .text-slate-300,
+.light .text-zinc-100,
+.light .text-zinc-200,
+.light .text-zinc-300 {
+  color: #09090b !important;
+}
+
+/* Light mode secondary / metadata text mappings */
+.light .text-gray-400,
+.light .text-gray-500,
+.light .text-slate-400,
+.light .text-slate-500,
+.light .text-zinc-400,
+.light .text-zinc-500 {
+  color: #334155 !important;
+}
+
+/* Light mode subdued text */
+.light .text-gray-600,
+.light .text-slate-600 {
+  color: #475569 !important;
+}
+
+/* Ensure text-white on light surfaces becomes dark,
+   EXCEPT when inside dark/colored badges, hero overlays, or colored action buttons */
+.light .text-white:not(.bg-brand-500 *):not(.bg-rose-600 *):not(.bg-rose-500 *):not(.bg-emerald-600 *):not(.bg-emerald-500 *):not(.bg-amber-500 *):not(.bg-black *):not([class*="bg-black"] *):not(.badge-white):not([data-keep-white]):not(.relative.aspect-\[4\/3\] *):not(.group.relative.h-96 *) {
+  color: #09090b !important;
+}
+
+/* Color swatches in light mode: ensure light/white swatches have a visible border */
+.light [role="radio"] span,
+.light button[role="radio"] span,
+.light .swatch-circle {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Form inputs & controls in light mode */
+.light input:not([type="checkbox"]):not([type="radio"]),
+.light select,
+.light textarea {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light input:not([type="checkbox"]):not([type="radio"]):focus,
+.light select:focus,
+.light textarea:focus {
+  border-color: #09090b !important;
+  outline-color: #09090b !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Form labels in light mode */
+.light label {
+  color: #09090b !important;
+}
+
+/* Table headers and rows in light mode */
+.light th {
+  color: #09090b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light td {
+  border-color: #e2e8f0 !important;
+}
+
+/* Modals & Dropdowns in light mode */
+.light .modal-surface,
+.light [role="dialog"],
+.light .bg-brand-card {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+}
+
+/* Neutral panels in light mode */
+.light .bg-brand-dark:not(.bg-brand-500):not(.bg-rose-600):not(.bg-emerald-600) {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
